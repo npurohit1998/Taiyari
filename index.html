@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="hi"><head><meta charset="utf-8"><title>तैयारी साथी</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0F766E"><link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--bg:#EEF2F4;--cd:#fff;--ink:#13232B;--mu:#5B6B73;--ac:#0F766E;--wn:#B45309;--ln:#D5DEE2;--ac2:#E3F2F0}
+@media(prefers-color-scheme:dark){:root{--bg:#0E161A;--cd:#16222A;--ink:#E6EEF1;--mu:#93A5AE;--ac:#2DD4BF;--wn:#F59E0B;--ln:#263741;--ac2:#12302E}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Noto Sans Devanagari","Hind","Mukta",system-ui,sans-serif;padding:env(safe-area-inset-top) 0 calc(64px + env(safe-area-inset-bottom))}
+main{max-width:640px;margin:0 auto;padding:12px}h1{font-size:20px;margin:6px 0 2px}h2{font-size:16px;margin:0 0 6px}
+.c{background:var(--cd);border:1px solid var(--ln);border-radius:10px;padding:10px 12px;margin:0 0 10px}
+small,.mu{color:var(--mu)}small{font-size:12.5px}.ch{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+.ch i{font-style:normal;font-size:12px;border:1px solid var(--ln);border-radius:20px;padding:0 8px;color:var(--mu)}.ch i.on{background:var(--ac2);color:var(--ac);border-color:var(--ac)}.ch i.w{color:var(--wn);border-color:var(--wn)}
+.ck{display:flex;gap:12px;align-items:center;margin-top:6px;flex-wrap:wrap}.ck label{display:flex;gap:4px;align-items:center}.ck span{margin-left:auto;font-size:12.5px;color:var(--mu)}
+input,select,textarea,button{font:inherit;color:inherit}input[type=checkbox]{width:20px;height:20px;accent-color:var(--ac)}
+input:not([type=checkbox]),select,textarea{width:100%;background:var(--bg);border:1px solid var(--ln);border-radius:8px;padding:8px}
+button{background:var(--ac);color:var(--bg);border:0;border-radius:8px;padding:8px 14px;font-weight:600;min-height:40px}button.g{background:none;color:var(--ac);border:1px solid var(--ac)}
+.bar{height:5px;background:var(--ln);border-radius:3px;margin-top:8px;overflow:hidden}.bar u{display:block;height:100%;background:var(--ac)}
+.rw{display:flex;gap:8px;align-items:center;justify-content:space-between}.rw>div{min-width:0}.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+details summary{cursor:pointer;font-weight:600}details p{margin:6px 0}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--cd);border-top:1px solid var(--ln);padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;background:none;color:var(--mu);border-radius:0;font-size:13px;min-height:56px;font-weight:500}nav button.on{color:var(--ac);font-weight:700;box-shadow:inset 0 3px var(--ac)}
+.sp{display:flex;align-items:flex-end;gap:3px;height:48px}.sp b{flex:1;background:var(--ac);border-radius:2px 2px 0 0;min-height:2px}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+</style></head><body><main id="app"></main>
+<nav id="nv"></nav>
+<script src="data.js"></script>
+<script>
+const K='pt1',IV=[1,3,7,21],$=s=>document.querySelector(s),CL=D.cl;
+const td=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
+const ad=(s,n)=>{const d=new Date(s);d.setDate(d.getDate()+n);return d.toISOString().slice(0,10)};
+const dd=(a,b)=>Math.round((new Date(b)-new Date(a))/864e5);
+const e=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let S;try{S=JSON.parse(localStorage.getItem(K))}catch(x){}
+S=S||{t:{},d:{},mk:[],ms:[],lg:{},st:td()};
+const sv=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(x){alert('डेटा सेव नहीं हुआ — स्टोरेज भरा है या ब्लॉक है।')}};
+const TP=D.top.map(([id,c,t,dp,nt,g,p,r])=>({id,c,t,dp,nt,g,p,r,sh:[...dp].filter(x=>x>'0').length}));
+const st=id=>S.t[id]||{r:0,n:0,m:0,rv:0,d:''},en=id=>S.t[id]=st(id);
+const pg=id=>{const x=st(id);return(x.r+x.n+x.m+Math.min(x.rv,2))/5};
+const due=id=>{const x=st(id);return x.r&&x.rv<4?ad(x.d,IV[x.rv]):null};
+const dt=i=>S.d[D.ex[i].c]||D.ex[i].d,left=i=>dt(i)?dd(td(),dt(i)):null;
+const near=i=>{const n=left(i);return n!==null&&n>=0&&n<=60};
+const exOf=t=>[...t.dp].map((x,i)=>x>'0'?i:-1).filter(i=>i>=0);
+const cov=i=>{const l=TP.filter(t=>t.dp[i]>'0');return l.length?l.reduce((s,t)=>s+pg(t.id),0)/l.length:0};
+let V='today',OPEN='',F={q:'',e:'',p:'',n:60};
+const TABS=[['today','आज'],['top','टॉपिक'],['ex','परीक्षाएँ'],['mk','मॉक'],['more','और']];
+function sug(){const sc=t=>exOf(t).some(near)?0:1;return TP.filter(t=>!st(t.id).r&&(t.p<5||exOf(t).some(near))).sort((a,b)=>sc(a)-sc(b)||a.p-b.p||b.r-a.r).slice(0,6)}
+const mini=t=>`<div class=rw><div><b>${e(t.t)}</b><br><small>फेज़ ${t.p} · ROI ${t.r} · ${t.sh} परीक्षाएँ</small></div>`;
+function today(){const T=td(),mn=Math.min(12,Math.max(1,Math.floor(dd(S.st,T)/30)+1)),R=D.road[mn-1],mi=S.lg[T]||0;
+let sk=0,d=S.lg[T]?T:ad(T,-1);while(S.lg[d]>0){sk++;d=ad(d,-1)}
+const dl=TP.filter(t=>{const x=due(t.id);return x&&x<=T}),ms=S.ms.map((m,i)=>[m,i]).filter(([m])=>!m.ok&&ad(m.d,[3,7][m.n||0])<=T);
+const cd=D.ex.map((x,i)=>[x,left(i)]).filter(([x,n])=>n!==null&&n>=0).sort((a,b)=>a[1]-b[1]);
+return`<h1>आज · ${T}</h1><small>रोडमैप: माह ${mn}/12 · लगातार ${sk} दिन</small>
+<div class=c><div class=rw><div><h2>आज की पढ़ाई: ${mi} मिनट</h2></div><div><button class=g onclick="A.lg(30)">+30</button> <button class=g onclick="A.lg(60)">+60</button></div></div>
+${cd.length?`<div class=ch>${cd.map(([x,n])=>`<i class="${n<=60?'w':''}">${e(x.n)}: ${n} दिन</i>`).join('')}</div>`:''}</div>
+<div class=c><h2>रिवीजन बाकी (${dl.length})</h2>${dl.length?dl.slice(0,12).map(t=>mini(t)+`<button onclick="A.rv('${t.id}')">हुआ</button></div>`).join('<hr>'):'<small>आज कोई रिवीजन बाकी नहीं। टॉपिक पढ़कर "पढ़ा" टिक करें — 1-3-7-21 दिन पर रिवीजन यहाँ आएगा।</small>'}</div>
+${ms.length?`<div class=c><h2>गलतियाँ दोबारा देखें (${ms.length})</h2>${ms.map(([m,i])=>`<div class=rw><div><b>${e(m.t)}</b><br><small>${e(m.i)}</small></div><button onclick="A.mr(${i})">देख लिया</button></div>`).join('<hr>')}</div>`:''}
+<div class=c><h2>आज आगे पढ़ें</h2>${sug().map(t=>mini(t)+`<button onclick="A.rd('${t.id}')">पढ़ा</button></div>`).join('<hr>')}<small>क्रम: जिस परीक्षा में 60 दिन बचे हों वह पहले, फिर फेज़, फिर ROI।</small></div>
+<div class=c><details><summary>आज की समय-सारणी (5 स्लॉट)</summary>${D.slots.map(s=>`<p><b>${e(s.n)}</b> · ${e(s.t)}<br>${e(s.w)}<br><small>रिवीजन: ${e(s.r)}</small></p>`).join('')}</details></div>
+<div class=c><details><summary>इस माह का फोकस (माह ${mn})</summary><p><b>${e(R.p)}</b></p><p>${e(R.b1)}</p><p>${e(R.b2)}</p><p><small>स्पीड: ${e(R.sp)}</small></p><p><small>मॉक: ${e(R.mk)}</small></p></details></div>`}
+function det(t){const G=D.G[t.g]||{};return`<div style="margin-top:8px"><div class=ch>${exOf(t).map(i=>`<i class="${t.dp[i]==3?'on':''}">${e(D.ex[i].n)} ${'★'.repeat(t.dp[i])}</i>`).join('')}</div>
+${t.nt?`<p><small>टिप्पणी: ${e(t.nt)}</small></p>`:''}<p><small><b>किताबें:</b> ${e(G.b||'')}<br><b>उन्नत:</b> ${e(G.a||'')}<br><b>PYQ/अभ्यास:</b> ${e(G.q||'')}</small></p><small>★ = गहराई (1 बुनियादी, 2 स्नातक, 3 PG)</small></div>`}
+function row(t){const x=st(t.id),p=Math.round(pg(t.id)*100);
+return`<div class=c><div onclick="A.op('${t.id}')" style="cursor:pointer"><b>${e(t.t)}</b><br><small>${e(CL[t.c])} · ${t.id}</small><div class=ch><i>फेज़ ${t.p}</i><i>ROI ${t.r}</i><i>${t.sh} परीक्षाएँ</i></div></div>
+<div class=ck>${[['r','पढ़ा'],['n','नोट्स'],['m','MCQ']].map(([k,l])=>`<label><input type=checkbox ${x[k]?'checked':''} onchange="A.f('${t.id}','${k}',this.checked)">${l}</label>`).join('')}<span>रिव. ${x.rv}/4${x.r&&x.rv<4?' · '+due(t.id):''}</span></div><div class=bar><u style="width:${p}%"></u></div>${OPEN==t.id?det(t):''}</div>`}
+function top(){const q=F.q.toLowerCase(),l=TP.filter(t=>(!q||(t.t+t.id+CL[t.c]).toLowerCase().includes(q))&&(F.e===''||t.dp[F.e]>'0')&&(!F.p||t.p==F.p)).sort((a,b)=>a.p-b.p||b.r-a.r);
+return`<h1>टॉपिक (${l.length}/${TP.length})</h1><div class=c><input id=q placeholder="खोजें: टॉपिक / क्लस्टर" value="${e(F.q)}" oninput="A.q(this.value)"><div class=g2 style="margin-top:8px"><select onchange="F.e=this.value;F.n=60;R()"><option value="">सभी परीक्षाएँ${D.ex.map((x,i)=>`<option value=${i} ${F.e==i&&F.e!==''?'selected':''}>${e(x.n)}`).join('')}</select>
+<select onchange="F.p=this.value;F.n=60;R()"><option value="">सभी फेज़${[1,2,3,4,5].map(p=>`<option value=${p} ${F.p==p?'selected':''}>फेज़ ${p}${p==1?' (8+ परीक्षाएँ)':p==5?' (आइसलैंड)':''}`).join('')}</select></div></div>${l.slice(0,F.n).map(row).join('')}${l.length>F.n?`<button class=g onclick="F.n+=60;R()">और दिखाएँ</button>`:''}`}
+function ex(){return`<h1>परीक्षाएँ</h1>${D.ex.map((x,i)=>{const n=left(i),c=Math.round(cov(i)*100),is=D.isl.filter(z=>z.c.includes(x.c)),cnt=TP.filter(t=>t.dp[i]>'0').length;
+return`<div class=c><div class=rw><div><h2>${e(x.n)}</h2><small>${e(x.g)} · ${cnt} टॉपिक · नेगेटिव ${x.neg?(x.neg==.25?'1/4':x.neg>.33&&x.neg<.34?'1/3':x.neg):'नहीं'}</small></div><b style="font-size:22px;color:var(--ac)">${c}%</b></div><div class=bar><u style="width:${c}%"></u></div>
+<div class=g2 style="margin-top:8px"><div><small>परीक्षा की तारीख</small><input type=date value="${dt(i)}" onchange="A.dt('${x.c}',this.value)"></div><div style="align-self:end"><b style="color:${n!==null&&n<=60&&n>=0?'var(--wn)':'inherit'}">${n===null?'तारीख़ डालें':n<0?'हो चुकी':n+' दिन बाकी'}</b></div></div>
+<p><small>${e(x.st)}</small></p><details><summary>पैटर्न व टिप्पणी</summary><p>${e(x.p)}</p><p><small>${e(x.note)}</small></p>${is.map(z=>`<p><b>आइसलैंड:</b> ${e(z.t)}<br><small>कब खोलें: ${e(z.k)} · ${e(z.h)}<br>${e(z.w)}</small></p>`).join('')}</details></div>`}).join('')}<small>कवरेज = उस परीक्षा के टॉपिकों की औसत प्रगति। यह तैयारी नहीं, कवरेज बताती है — असली माप मॉक है। तारीखें व नेगेटिव अंश आधिकारिक अधिसूचना से मिलाइए।</small>`}
+function mk(){const L=S.mk.slice(-10);return`<h1>मॉक टेस्ट</h1><div class=c><select id=mc>${D.ex.map((x,i)=>`<option value=${i}>${e(x.n)}`).join('')}</select>
+<div class=g2 style="margin-top:8px"><input id=m1 type=number placeholder="कुल प्रश्न"><input id=m2 type=number placeholder="सही"><input id=m3 type=number placeholder="गलत"><input id=m4 type=number step=any placeholder="अंक/प्रश्न (डिफ़ॉल्ट 1)"><input id=m5 type=number step=any placeholder="कट-ऑफ अंक (वैकल्पिक)"><button onclick="A.mk()">मॉक जोड़ें</button></div></div>
+${L.length?`<div class=c><h2>पिछले ${L.length} मॉक (% अंक)</h2><div class=sp>${L.map(m=>`<b style="height:${Math.max(2,Math.round(m.sc/m.fm*100))}%"></b>`).join('')}</div></div>`:''}
+${S.mk.slice().reverse().map(m=>`<div class=c><b>${e(D.ex[m.c].n)}</b> · <small>${m.d}</small><br>अंक <b>${+m.sc.toFixed(2)}/${m.fm}</b> · सही ${m.cor} · गलत ${m.wro} · सटीकता ${m.cor+m.wro?Math.round(m.cor/(m.cor+m.wro)*100):0}%${m.cut?`<br>कट-ऑफ से अंतर: <b style="color:${m.sc>=m.cut?'var(--ac)':'var(--wn)'}">${+(m.sc-m.cut).toFixed(2)}</b>`:''}</div>`).join('')||'<small>अभी कोई मॉक नहीं। नेगेटिव मार्किंग परीक्षा के हिसाब से अपने-आप कटेगी।</small>'}`}
+function more(){const mn=Math.min(12,Math.max(1,Math.floor(dd(S.st,td())/30)+1));
+return`<h1>और</h1><div class=c><h2>12-माह रोडमैप</h2><label><small>शुरुआत की तारीख</small><input type=date value="${S.st}" onchange="S.st=this.value;sv();R()"></label>${D.road.map((r,i)=>`<details ${i+1==mn?'open':''}><summary style="${i+1==mn?'color:var(--ac)':''}">${e(r.m)}: ${e(r.p)}</summary><p>${e(r.b1)}</p><p>${e(r.b2)}</p><p><small>स्पीड: ${e(r.sp)}<br>लक्ष्य: ${e(r.rd)}<br>मॉक: ${e(r.mk)}</small></p></details>`).join('')}</div>
+<div class=c><h2>गलती-डायरी</h2><input id=g1 placeholder="प्रश्न / टॉपिक (सार)"><div class=g2 style="margin:8px 0"><select id=g2><option>Concept<option>Calculation<option>Misread<option>Guess<option>Memory</select><input id=g3 placeholder="सही विचार / तथ्य"></div><button onclick="A.ms()">गलती जोड़ें</button>
+${S.ms.map((m,i)=>`<hr><div class=rw><div><b>${e(m.t)}</b> <small>${e(m.r)} · ${m.d}</small><br><small>${e(m.i)}</small></div><button class=g onclick="A.mo(${i})">${m.ok?'फिर खोलें':'बंद'}</button></div>`).reverse().join('')}</div>
+<div class=c><h2>बैकअप</h2><small>डेटा इसी फोन/ब्राउज़र में सेव है। ब्राउज़र डेटा साफ़ करने से पहले बैकअप डाउनलोड करें।</small><div class=g2 style="margin-top:8px"><button onclick="A.ex()">बैकअप डाउनलोड</button><button class=g onclick="$('#fi').click()">बैकअप लौटाएँ</button></div><input id=fi type=file accept=".json" hidden onchange="A.im(this.files[0])"></div>`}
+const VW={today,top,ex,mk,more};
+function R(){const y=scrollY,fq=document.activeElement&&document.activeElement.id=='q';$('#app').innerHTML=VW[V]();$('#nv').innerHTML=TABS.map(([k,l])=>`<button class="${k==V?'on':''}" onclick="V='${k}';R();scrollTo(0,0)">${l}</button>`).join('');if(V=='top'&&fq){const q=$('#q');q.focus();q.setSelectionRange(99,99)}else scrollTo(0,y)}
+const A={op:id=>{OPEN=OPEN==id?'':id;R()},q:v=>{F.q=v;F.n=60;R()},
+f:(id,k,v)=>{const x=en(id);x[k]=v?1:0;if(k=='r'){x.d=v?td():'';if(!v)x.rv=0}sv();R()},rd:id=>A.f(id,'r',1),
+rv:id=>{en(id).rv++;sv();R()},lg:n=>{S.lg[td()]=(S.lg[td()]||0)+n;sv();R()},dt:(c,v)=>{S.d[c]=v;sv();R()},
+mk:()=>{const g=i=>+$('#'+i).value||0,c=+$('#mc').value,tot=g('m1'),cor=g('m2'),wro=g('m3'),m=g('m4')||1;if(!tot||cor+wro>tot)return alert('कुल प्रश्न भरें; सही + गलत कुल से अधिक नहीं हो सकते।');
+S.mk.push({d:td(),c,cor,wro,m,cut:g('m5'),fm:tot*m,sc:cor*m-wro*m*D.ex[c].neg});sv();R()},
+ms:()=>{const t=$('#g1').value.trim();if(!t)return;S.ms.push({d:td(),t,r:$('#g2').value,i:$('#g3').value,n:0,ok:0});sv();R()},
+mr:i=>{const m=S.ms[i];m.n=(m.n||0)+1;if(m.n>1)m.ok=1;sv();R()},mo:i=>{S.ms[i].ok=S.ms[i].ok?0:1;sv();R()},
+ex:()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a.download='taiyari-backup-'+td()+'.json';a.click()},
+im:f=>{if(!f)return;f.text().then(t=>{try{const o=JSON.parse(t);if(!o.t)throw 0;S=o;sv();R();alert('बैकअप लौट आया।')}catch(x){alert('यह फाइल सही बैकअप नहीं है।')}})}};
+R();if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
+</script></body></html>
