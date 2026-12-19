@@ -18,9 +18,10 @@ button{background:var(--ac);color:var(--bg);border:0;border-radius:8px;padding:8
 .rw{display:flex;gap:8px;align-items:center;justify-content:space-between}.rw>div{min-width:0}.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 details summary{cursor:pointer;font-weight:600}details p{margin:6px 0}
 nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--cd);border-top:1px solid var(--ln);padding-bottom:env(safe-area-inset-bottom)}
-nav button{flex:1;background:none;color:var(--mu);border-radius:0;font-size:13px;min-height:56px;font-weight:500}nav button.on{color:var(--ac);font-weight:700;box-shadow:inset 0 3px var(--ac)}
+nav button{padding:0 2px;flex:1;background:none;color:var(--mu);border-radius:0;font-size:13px;min-height:56px;font-weight:500}nav button.on{color:var(--ac);font-weight:700;box-shadow:inset 0 3px var(--ac)}
 .sp{display:flex;align-items:flex-end;gap:3px;height:48px}.sp b{flex:1;background:var(--ac);border-radius:2px 2px 0 0;min-height:2px}
 button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.pt{display:flex;gap:8px;padding:6px 0;align-items:flex-start}.pt input{flex:none;margin-top:2px}#un{position:sticky;top:6px;z-index:5;width:100%;margin-bottom:8px;background:var(--cd)}.sm{min-height:30px;padding:2px 10px}
 </style></head><body><main id="app"></main>
 <nav id="nv"></nav>
 <script src="data.js"></script>
@@ -31,8 +32,9 @@ const ad=(s,n)=>{const d=new Date(s);d.setDate(d.getDate()+n);return d.toISOStri
 const dd=(a,b)=>Math.round((new Date(b)-new Date(a))/864e5);
 const e=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let S;try{S=JSON.parse(localStorage.getItem(K))}catch(x){}
-S=S||{t:{},d:{},mk:[],ms:[],lg:{},st:td()};
-const sv=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(x){alert('डेटा सेव नहीं हुआ — स्टोरेज भरा है या ब्लॉक है।')}};
+S=S||{t:{},d:{},mk:[],ms:[],lg:{},st:td()};S.c=S.c||{};
+let P=JSON.stringify(S),UN=[];
+const sv=()=>{try{UN.push(P);if(UN.length>30)UN.shift();P=JSON.stringify(S);localStorage.setItem(K,P)}catch(x){alert('डेटा सेव नहीं हुआ — स्टोरेज भरा है या ब्लॉक है।')}};
 const TP=D.top.map(([id,c,t,dp,nt,g,p,r])=>({id,c,t,dp,nt,g,p,r,sh:[...dp].filter(x=>x>'0').length}));
 const st=id=>S.t[id]||{r:0,n:0,m:0,rv:0,d:''},en=id=>S.t[id]=st(id);
 const pg=id=>{const x=st(id);return(x.r+x.n+x.m+Math.min(x.rv,2))/5};
@@ -42,7 +44,7 @@ const near=i=>{const n=left(i);return n!==null&&n>=0&&n<=60};
 const exOf=t=>[...t.dp].map((x,i)=>x>'0'?i:-1).filter(i=>i>=0);
 const cov=i=>{const l=TP.filter(t=>t.dp[i]>'0');return l.length?l.reduce((s,t)=>s+pg(t.id),0)/l.length:0};
 let V='today',OPEN='',F={q:'',e:'',p:'',n:60};
-const TABS=[['today','आज'],['tpk','टॉपिक'],['ex','परीक्षाएँ'],['mk','मॉक'],['more','और']];
+const TABS=[['today','आज'],['chp','अध्याय'],['tpk','टॉपिक'],['ex','परीक्षाएँ'],['mk','मॉक'],['more','और']];
 function sug(){const sc=t=>exOf(t).some(near)?0:1;return TP.filter(t=>!st(t.id).r&&(t.p<5||exOf(t).some(near))).sort((a,b)=>sc(a)-sc(b)||a.p-b.p||b.r-a.r).slice(0,6)}
 const mini=t=>`<div class=rw><div><b>${e(t.t)}</b><br><small>फेज़ ${t.p} · ROI ${t.r} · ${t.sh} परीक्षाएँ</small></div>`;
 function today(){const T=td(),mn=Math.min(12,Math.max(1,Math.floor(dd(S.st,T)/30)+1)),R=D.road[mn-1],mi=S.lg[T]||0;
@@ -50,7 +52,7 @@ let sk=0,d=S.lg[T]?T:ad(T,-1);while(S.lg[d]>0){sk++;d=ad(d,-1)}
 const dl=TP.filter(t=>{const x=due(t.id);return x&&x<=T}),ms=S.ms.map((m,i)=>[m,i]).filter(([m])=>!m.ok&&ad(m.d,[3,7][m.n||0])<=T);
 const cd=D.ex.map((x,i)=>[x,left(i)]).filter(([x,n])=>n!==null&&n>=0).sort((a,b)=>a[1]-b[1]);
 return`<h1>आज · ${T}</h1><small>रोडमैप: माह ${mn}/12 · लगातार ${sk} दिन</small>
-<div class=c><div class=rw><div><h2>आज की पढ़ाई: ${mi} मिनट</h2></div><div><button class=g onclick="A.lg(30)">+30</button> <button class=g onclick="A.lg(60)">+60</button></div></div>
+<div class=c><div class=rw><div><h2>आज की पढ़ाई: ${mi} मिनट</h2></div><div><button class=g onclick="A.lg(-30)">−30</button> <button class=g onclick="A.lg(30)">+30</button> <button class=g onclick="A.lg(60)">+60</button></div></div>
 ${cd.length?`<div class=ch>${cd.map(([x,n])=>`<i class="${n<=60?'w':''}">${e(x.n)}: ${n} दिन</i>`).join('')}</div>`:''}</div>
 <div class=c><h2>रिवीजन बाकी (${dl.length})</h2>${dl.length?dl.slice(0,12).map(t=>mini(t)+`<button onclick="A.rv('${t.id}')">हुआ</button></div>`).join('<hr>'):'<small>आज कोई रिवीजन बाकी नहीं। टॉपिक पढ़कर "पढ़ा" टिक करें — 1-3-7-21 दिन पर रिवीजन यहाँ आएगा।</small>'}</div>
 ${ms.length?`<div class=c><h2>गलतियाँ दोबारा देखें (${ms.length})</h2>${ms.map(([m,i])=>`<div class=rw><div><b>${e(m.t)}</b><br><small>${e(m.i)}</small></div><button onclick="A.mr(${i})">देख लिया</button></div>`).join('<hr>')}</div>`:''}
@@ -61,7 +63,7 @@ function det(t){const G=D.G[t.g]||{};return`<div style="margin-top:8px"><div cla
 ${t.nt?`<p><small>टिप्पणी: ${e(t.nt)}</small></p>`:''}<p><small><b>किताबें:</b> ${e(G.b||'')}<br><b>उन्नत:</b> ${e(G.a||'')}<br><b>PYQ/अभ्यास:</b> ${e(G.q||'')}</small></p><small>★ = गहराई (1 बुनियादी, 2 स्नातक, 3 PG)</small></div>`}
 function row(t){const x=st(t.id),p=Math.round(pg(t.id)*100);
 return`<div class=c><div onclick="A.op('${t.id}')" style="cursor:pointer"><b>${e(t.t)}</b><br><small>${e(CL[t.c])} · ${t.id}</small><div class=ch><i>फेज़ ${t.p}</i><i>ROI ${t.r}</i><i>${t.sh} परीक्षाएँ</i></div></div>
-<div class=ck>${[['r','पढ़ा'],['n','नोट्स'],['m','MCQ']].map(([k,l])=>`<label><input type=checkbox ${x[k]?'checked':''} onchange="A.f('${t.id}','${k}',this.checked)">${l}</label>`).join('')}<span>रिव. ${x.rv}/4${x.r&&x.rv<4?' · '+due(t.id):''}</span></div><div class=bar><u style="width:${p}%"></u></div>${OPEN==t.id?det(t):''}</div>`}
+<div class=ck>${[['r','पढ़ा'],['n','नोट्स'],['m','MCQ']].map(([k,l])=>`<label><input type=checkbox ${x[k]?'checked':''} onchange="A.f('${t.id}','${k}',this.checked)">${l}</label>`).join('')}<span>रिव. ${x.rv}/4${x.r&&x.rv<4?' · '+due(t.id):''}</span>${x.r||x.n||x.m?`<button class="g sm" onclick="A.tr('${t.id}')">रीसेट</button>`:''}</div><div class=bar><u style="width:${p}%"></u></div>${OPEN==t.id?det(t):''}</div>`}
 function tpk(){const q=F.q.toLowerCase(),l=TP.filter(t=>(!q||(t.t+t.id+CL[t.c]).toLowerCase().includes(q))&&(F.e===''||t.dp[F.e]>'0')&&(!F.p||t.p==F.p)).sort((a,b)=>a.p-b.p||b.r-a.r);
 return`<h1>टॉपिक (${l.length}/${TP.length})</h1><div class=c><input id=q placeholder="खोजें: टॉपिक / क्लस्टर" value="${e(F.q)}" oninput="A.q(this.value)"><div class=g2 style="margin-top:8px"><select onchange="F.e=this.value;F.n=60;R()"><option value="">सभी परीक्षाएँ${D.ex.map((x,i)=>`<option value=${i} ${F.e==i&&F.e!==''?'selected':''}>${e(x.n)}`).join('')}</select>
 <select onchange="F.p=this.value;F.n=60;R()"><option value="">सभी फेज़${[1,2,3,4,5].map(p=>`<option value=${p} ${F.p==p?'selected':''}>फेज़ ${p}${p==1?' (8+ परीक्षाएँ)':p==5?' (आइसलैंड)':''}`).join('')}</select></div></div>${l.slice(0,F.n).map(row).join('')}${l.length>F.n?`<button class=g onclick="F.n+=60;R()">और दिखाएँ</button>`:''}`}
@@ -72,17 +74,32 @@ return`<div class=c><div class=rw><div><h2>${e(x.n)}</h2><small>${e(x.g)} · ${c
 function mk(){const L=S.mk.slice(-10);return`<h1>मॉक टेस्ट</h1><div class=c><select id=mc>${D.ex.map((x,i)=>`<option value=${i}>${e(x.n)}`).join('')}</select>
 <div class=g2 style="margin-top:8px"><input id=m1 type=number placeholder="कुल प्रश्न"><input id=m2 type=number placeholder="सही"><input id=m3 type=number placeholder="गलत"><input id=m4 type=number step=any placeholder="अंक/प्रश्न (डिफ़ॉल्ट 1)"><input id=m5 type=number step=any placeholder="कट-ऑफ अंक (वैकल्पिक)"><button onclick="A.mk()">मॉक जोड़ें</button></div></div>
 ${L.length?`<div class=c><h2>पिछले ${L.length} मॉक (% अंक)</h2><div class=sp>${L.map(m=>`<b style="height:${Math.max(2,Math.round(m.sc/m.fm*100))}%"></b>`).join('')}</div></div>`:''}
-${S.mk.slice().reverse().map(m=>`<div class=c><b>${e(D.ex[m.c].n)}</b> · <small>${m.d}</small><br>अंक <b>${+m.sc.toFixed(2)}/${m.fm}</b> · सही ${m.cor} · गलत ${m.wro} · सटीकता ${m.cor+m.wro?Math.round(m.cor/(m.cor+m.wro)*100):0}%${m.cut?`<br>कट-ऑफ से अंतर: <b style="color:${m.sc>=m.cut?'var(--ac)':'var(--wn)'}">${+(m.sc-m.cut).toFixed(2)}</b>`:''}</div>`).join('')||'<small>अभी कोई मॉक नहीं। नेगेटिव मार्किंग परीक्षा के हिसाब से अपने-आप कटेगी।</small>'}`}
+${S.mk.map((m,i)=>`<div class=c><b>${e(D.ex[m.c].n)}</b> · <small>${m.d}</small><br>अंक <b>${+m.sc.toFixed(2)}/${m.fm}</b> · सही ${m.cor} · गलत ${m.wro} · सटीकता ${m.cor+m.wro?Math.round(m.cor/(m.cor+m.wro)*100):0}%${m.cut?`<br>कट-ऑफ से अंतर: <b style="color:${m.sc>=m.cut?'var(--ac)':'var(--wn)'}">${+(m.sc-m.cut).toFixed(2)}</b>`:''} <button class="g sm" onclick="A.md(${i})">हटाएँ</button></div>`).reverse().join('')||'<small>अभी कोई मॉक नहीं। नेगेटिव मार्किंग परीक्षा के हिसाब से अपने-आप कटेगी।</small>'}`}
 function more(){const mn=Math.min(12,Math.max(1,Math.floor(dd(S.st,td())/30)+1));
 return`<h1>और</h1><div class=c><h2>12-माह रोडमैप</h2><label><small>शुरुआत की तारीख</small><input type=date value="${S.st}" onchange="S.st=this.value;sv();R()"></label>${D.road.map((r,i)=>`<details ${i+1==mn?'open':''}><summary style="${i+1==mn?'color:var(--ac)':''}">${e(r.m)}: ${e(r.p)}</summary><p>${e(r.b1)}</p><p>${e(r.b2)}</p><p><small>स्पीड: ${e(r.sp)}<br>लक्ष्य: ${e(r.rd)}<br>मॉक: ${e(r.mk)}</small></p></details>`).join('')}</div>
 <div class=c><h2>गलती-डायरी</h2><input id=g1 placeholder="प्रश्न / टॉपिक (सार)"><div class=g2 style="margin:8px 0"><select id=g2><option>Concept<option>Calculation<option>Misread<option>Guess<option>Memory</select><input id=g3 placeholder="सही विचार / तथ्य"></div><button onclick="A.ms()">गलती जोड़ें</button>
-${S.ms.map((m,i)=>`<hr><div class=rw><div><b>${e(m.t)}</b> <small>${e(m.r)} · ${m.d}</small><br><small>${e(m.i)}</small></div><button class=g onclick="A.mo(${i})">${m.ok?'फिर खोलें':'बंद'}</button></div>`).reverse().join('')}</div>
+${S.ms.map((m,i)=>`<hr><div class=rw><div><b>${e(m.t)}</b> <small>${e(m.r)} · ${m.d}</small><br><small>${e(m.i)}</small></div><button class=g onclick="A.mo(${i})">${m.ok?'फिर खोलें':'बंद'}</button> <button class="g sm" onclick="A.mx(${i})">हटाएँ</button></div>`).reverse().join('')}</div>
+<div class=c><h2>रीसेट</h2><small>गलत क्लिक के लिए ऊपर "↶ पिछला बदलाव वापस" बटन भी है (पेज खुला रहने तक)। ये बटन स्थायी रूप से मिटाते हैं।</small><div class=g2 style="margin-top:8px"><button class=g onclick="A.rs('p')">सारी प्रगति</button><button class=g onclick="A.rs('m')">सभी मॉक</button><button class=g onclick="A.rs('g')">गलती-डायरी</button><button class=g onclick="A.rs('l')">पढ़ाई के मिनट</button></div><button style="margin-top:8px;background:var(--wn)" onclick="A.rs('a')">सब कुछ रीसेट</button></div>
 <div class=c><h2>बैकअप</h2><small>डेटा इसी फोन/ब्राउज़र में सेव है। ब्राउज़र डेटा साफ़ करने से पहले बैकअप डाउनलोड करें।</small><div class=g2 style="margin-top:8px"><button onclick="A.ex()">बैकअप डाउनलोड</button><button class=g onclick="$('#fi').click()">बैकअप लौटाएँ</button></div><input id=fi type=file accept=".json" hidden onchange="A.im(this.files[0])"></div>`}
-const VW={today,tpk,ex,mk,more};
-function R(){const y=scrollY,fq=document.activeElement&&document.activeElement.id=='q';$('#app').innerHTML=VW[V]();$('#nv').innerHTML=TABS.map(([k,l])=>`<button class="${k==V?'on':''}" onclick="V='${k}';R();scrollTo(0,0)">${l}</button>`).join('');if(V=='tpk'&&fq){const q=$('#q');q.focus();q.setSelectionRange(99,99)}else scrollTo(0,y)}
-const A={op:id=>{OPEN=OPEN==id?'':id;R()},q:v=>{F.q=v;F.n=60;R()},
+
+const cs=id=>S.c[id]||'',cn=c=>[...cs(c[0])].filter(x=>x=='1').length;let CF={q:'',e:'',p:'',n:40},CO='';
+function cdet(c){const s=cs(c[0]);return`<div style="margin-top:8px"><p><b>किस परीक्षा के स्तर से पढ़ें:</b> ${e(c[8])}</p><p><b>कैसे पढ़ें:</b> ${e(c[9])}</p><p><b>स्रोत:</b> ${e(c[10])}</p><div class=ch>${c[6].map(w=>`<i>${e(w[0])}: ${e(w[1])}</i>`).join('')}</div><hr>${c[5].map((p,i)=>`<label class=pt><input type=checkbox ${s[i]=='1'?'checked':''} onchange="A.cp('${c[0]}',${i},this.checked)"><span>${e(p)}</span></label>`).join('')}<div class=g2 style="margin-top:8px"><button class=g onclick="A.ca('${c[0]}',1)">सब पूरे</button><button class=g onclick="A.ca('${c[0]}',0)">अध्याय रीसेट</button></div></div>`}
+function crow(c){const n=cn(c),t=c[5].length;return`<div class=c><div onclick="CO=CO=='${c[0]}'?'':'${c[0]}';R()" style="cursor:pointer"><b>${e(c[4])}</b><br><small>${e(c[2])} · ${e(c[3])} · ${c[0]}</small><div class=ch><i>फेज़ ${c[1]}</i><i>ROI ${c[7]}</i><i class="${n==t?'on':''}">${n}/${t} बिंदु</i></div></div><div class=bar><u style="width:${Math.round(n/t*100)}%"></u></div>${CO==c[0]?cdet(c):''}</div>`}
+function chp(){const q=CF.q.toLowerCase(),l=CH.filter(c=>(!q||(c[4]+c[3]+c[2]+c[5].join(' ')).toLowerCase().includes(q))&&(CF.e===''||c[6].some(w=>w[0]==CF.e))&&(!CF.p||c[1]==CF.p)).sort((a,b)=>a[1]-b[1]||b[7]-a[7]),tot=CH.reduce((s,c)=>s+c[5].length,0),dn=CH.reduce((s,c)=>s+cn(c),0);
+return`<h1>अध्याय (${l.length}/${CH.length})</h1><small>${dn}/${tot} उप-बिंदु पूरे · खोलकर स्तर, तरीका, स्रोत और हर उप-बिंदु का टिक देखें</small><div class=c style="margin-top:8px"><input id=q placeholder="खोजें: अध्याय / विषय / उप-बिंदु" value="${e(CF.q)}" oninput="CF.q=this.value;CF.n=40;R()"><div class=g2 style="margin-top:8px"><select onchange="CF.e=this.value;CF.n=40;R()"><option value="">सभी परीक्षाएँ${CX.map(x=>`<option ${CF.e==x?'selected':''}>${e(x)}`).join('')}</select><select onchange="CF.p=this.value;CF.n=40;R()"><option value="">सभी फेज़${[1,2,3,4,5].map(p=>`<option value=${p} ${CF.p==p?'selected':''}>फेज़ ${p}`).join('')}</select></div></div>${l.slice(0,CF.n).map(crow).join('')}${l.length>CF.n?`<button class=g onclick="CF.n+=40;R()">और दिखाएँ</button>`:''}`}
+const VW={today,chp,tpk,ex,mk,more};
+function R(){const y=scrollY,fq=document.activeElement&&document.activeElement.id=='q';$('#app').innerHTML=(UN.length?`<button id=un class=g onclick="A.un()">↶ पिछला बदलाव वापस (${UN.length})</button>`:'')+VW[V]();$('#nv').innerHTML=TABS.map(([k,l])=>`<button class="${k==V?'on':''}" onclick="V='${k}';R();scrollTo(0,0)">${l}</button>`).join('');if((V=='tpk'||V=='chp')&&fq){const q=$('#q');q.focus();q.setSelectionRange(99,99)}else scrollTo(0,y)}
+const A={
+cp:(id,i,v)=>{const n=CH.find(c=>c[0]==id)[5].length,s=cs(id).padEnd(n,'0').split('');s[i]=v?'1':'0';S.c[id]=s.join('');sv();R()},
+ca:(id,v)=>{if(!v&&!confirm('इस अध्याय की प्रगति मिटाएँ?'))return;v?S.c[id]='1'.repeat(CH.find(c=>c[0]==id)[5].length):delete S.c[id];sv();R()},
+tr:id=>{if(confirm('इस टॉपिक की प्रगति मिटाएँ?')){delete S.t[id];sv();R()}},
+md:i=>{if(confirm('यह मॉक हटाएँ?')){S.mk.splice(i,1);sv();R()}},mx:i=>{if(confirm('यह गलती हटाएँ?')){S.ms.splice(i,1);sv();R()}},
+un:()=>{const p=UN.pop();if(!p)return;S=JSON.parse(p);P=p;try{localStorage.setItem(K,p)}catch(x){}R()},
+rs:k=>{const m={p:'सारी प्रगति (टॉपिक, अध्याय, रिवीजन)',m:'सभी मॉक',g:'पूरी गलती-डायरी',l:'पढ़ाई के सारे मिनट',a:'सब कुछ (तारीखें भी)'}[k];if(!confirm(m+' मिटानी है? बैकअप डाउनलोड कर लिया हो तो ठीक।')||(k=='a'&&!confirm('पक्का? सब कुछ मिट जाएगा।')))return;
+if(k=='p'||k=='a'){S.t={};S.c={}}if(k=='m'||k=='a')S.mk=[];if(k=='g'||k=='a')S.ms=[];if(k=='l'||k=='a')S.lg={};if(k=='a'){S.d={};S.st=td()}sv();R()},
+op:id=>{OPEN=OPEN==id?'':id;R()},q:v=>{F.q=v;F.n=60;R()},
 f:(id,k,v)=>{const x=en(id);x[k]=v?1:0;if(k=='r'){x.d=v?td():'';if(!v)x.rv=0}sv();R()},rd:id=>A.f(id,'r',1),
-rv:id=>{en(id).rv++;sv();R()},lg:n=>{S.lg[td()]=(S.lg[td()]||0)+n;sv();R()},dt:(c,v)=>{S.d[c]=v;sv();R()},
+rv:id=>{en(id).rv++;sv();R()},lg:n=>{S.lg[td()]=Math.max(0,(S.lg[td()]||0)+n);sv();R()},dt:(c,v)=>{S.d[c]=v;sv();R()},
 mk:()=>{const g=i=>+$('#'+i).value||0,c=+$('#mc').value,tot=g('m1'),cor=g('m2'),wro=g('m3'),m=g('m4')||1;if(!tot||cor+wro>tot)return alert('कुल प्रश्न भरें; सही + गलत कुल से अधिक नहीं हो सकते।');
 S.mk.push({d:td(),c,cor,wro,m,cut:g('m5'),fm:tot*m,sc:cor*m-wro*m*D.ex[c].neg});sv();R()},
 ms:()=>{const t=$('#g1').value.trim();if(!t)return;S.ms.push({d:td(),t,r:$('#g2').value,i:$('#g3').value,n:0,ok:0});sv();R()},
