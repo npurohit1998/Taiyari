@@ -42,7 +42,7 @@ const near=i=>{const n=left(i);return n!==null&&n>=0&&n<=60};
 const exOf=t=>[...t.dp].map((x,i)=>x>'0'?i:-1).filter(i=>i>=0);
 const cov=i=>{const l=TP.filter(t=>t.dp[i]>'0');return l.length?l.reduce((s,t)=>s+pg(t.id),0)/l.length:0};
 let V='today',OPEN='',F={q:'',e:'',p:'',n:60};
-const TABS=[['today','आज'],['top','टॉपिक'],['ex','परीक्षाएँ'],['mk','मॉक'],['more','और']];
+const TABS=[['today','आज'],['tpk','टॉपिक'],['ex','परीक्षाएँ'],['mk','मॉक'],['more','और']];
 function sug(){const sc=t=>exOf(t).some(near)?0:1;return TP.filter(t=>!st(t.id).r&&(t.p<5||exOf(t).some(near))).sort((a,b)=>sc(a)-sc(b)||a.p-b.p||b.r-a.r).slice(0,6)}
 const mini=t=>`<div class=rw><div><b>${e(t.t)}</b><br><small>फेज़ ${t.p} · ROI ${t.r} · ${t.sh} परीक्षाएँ</small></div>`;
 function today(){const T=td(),mn=Math.min(12,Math.max(1,Math.floor(dd(S.st,T)/30)+1)),R=D.road[mn-1],mi=S.lg[T]||0;
@@ -62,7 +62,7 @@ ${t.nt?`<p><small>टिप्पणी: ${e(t.nt)}</small></p>`:''}<p><small><b
 function row(t){const x=st(t.id),p=Math.round(pg(t.id)*100);
 return`<div class=c><div onclick="A.op('${t.id}')" style="cursor:pointer"><b>${e(t.t)}</b><br><small>${e(CL[t.c])} · ${t.id}</small><div class=ch><i>फेज़ ${t.p}</i><i>ROI ${t.r}</i><i>${t.sh} परीक्षाएँ</i></div></div>
 <div class=ck>${[['r','पढ़ा'],['n','नोट्स'],['m','MCQ']].map(([k,l])=>`<label><input type=checkbox ${x[k]?'checked':''} onchange="A.f('${t.id}','${k}',this.checked)">${l}</label>`).join('')}<span>रिव. ${x.rv}/4${x.r&&x.rv<4?' · '+due(t.id):''}</span></div><div class=bar><u style="width:${p}%"></u></div>${OPEN==t.id?det(t):''}</div>`}
-function top(){const q=F.q.toLowerCase(),l=TP.filter(t=>(!q||(t.t+t.id+CL[t.c]).toLowerCase().includes(q))&&(F.e===''||t.dp[F.e]>'0')&&(!F.p||t.p==F.p)).sort((a,b)=>a.p-b.p||b.r-a.r);
+function tpk(){const q=F.q.toLowerCase(),l=TP.filter(t=>(!q||(t.t+t.id+CL[t.c]).toLowerCase().includes(q))&&(F.e===''||t.dp[F.e]>'0')&&(!F.p||t.p==F.p)).sort((a,b)=>a.p-b.p||b.r-a.r);
 return`<h1>टॉपिक (${l.length}/${TP.length})</h1><div class=c><input id=q placeholder="खोजें: टॉपिक / क्लस्टर" value="${e(F.q)}" oninput="A.q(this.value)"><div class=g2 style="margin-top:8px"><select onchange="F.e=this.value;F.n=60;R()"><option value="">सभी परीक्षाएँ${D.ex.map((x,i)=>`<option value=${i} ${F.e==i&&F.e!==''?'selected':''}>${e(x.n)}`).join('')}</select>
 <select onchange="F.p=this.value;F.n=60;R()"><option value="">सभी फेज़${[1,2,3,4,5].map(p=>`<option value=${p} ${F.p==p?'selected':''}>फेज़ ${p}${p==1?' (8+ परीक्षाएँ)':p==5?' (आइसलैंड)':''}`).join('')}</select></div></div>${l.slice(0,F.n).map(row).join('')}${l.length>F.n?`<button class=g onclick="F.n+=60;R()">और दिखाएँ</button>`:''}`}
 function ex(){return`<h1>परीक्षाएँ</h1>${D.ex.map((x,i)=>{const n=left(i),c=Math.round(cov(i)*100),is=D.isl.filter(z=>z.c.includes(x.c)),cnt=TP.filter(t=>t.dp[i]>'0').length;
@@ -78,8 +78,8 @@ return`<h1>और</h1><div class=c><h2>12-माह रोडमैप</h2><labe
 <div class=c><h2>गलती-डायरी</h2><input id=g1 placeholder="प्रश्न / टॉपिक (सार)"><div class=g2 style="margin:8px 0"><select id=g2><option>Concept<option>Calculation<option>Misread<option>Guess<option>Memory</select><input id=g3 placeholder="सही विचार / तथ्य"></div><button onclick="A.ms()">गलती जोड़ें</button>
 ${S.ms.map((m,i)=>`<hr><div class=rw><div><b>${e(m.t)}</b> <small>${e(m.r)} · ${m.d}</small><br><small>${e(m.i)}</small></div><button class=g onclick="A.mo(${i})">${m.ok?'फिर खोलें':'बंद'}</button></div>`).reverse().join('')}</div>
 <div class=c><h2>बैकअप</h2><small>डेटा इसी फोन/ब्राउज़र में सेव है। ब्राउज़र डेटा साफ़ करने से पहले बैकअप डाउनलोड करें।</small><div class=g2 style="margin-top:8px"><button onclick="A.ex()">बैकअप डाउनलोड</button><button class=g onclick="$('#fi').click()">बैकअप लौटाएँ</button></div><input id=fi type=file accept=".json" hidden onchange="A.im(this.files[0])"></div>`}
-const VW={today,top,ex,mk,more};
-function R(){const y=scrollY,fq=document.activeElement&&document.activeElement.id=='q';$('#app').innerHTML=VW[V]();$('#nv').innerHTML=TABS.map(([k,l])=>`<button class="${k==V?'on':''}" onclick="V='${k}';R();scrollTo(0,0)">${l}</button>`).join('');if(V=='top'&&fq){const q=$('#q');q.focus();q.setSelectionRange(99,99)}else scrollTo(0,y)}
+const VW={today,tpk,ex,mk,more};
+function R(){const y=scrollY,fq=document.activeElement&&document.activeElement.id=='q';$('#app').innerHTML=VW[V]();$('#nv').innerHTML=TABS.map(([k,l])=>`<button class="${k==V?'on':''}" onclick="V='${k}';R();scrollTo(0,0)">${l}</button>`).join('');if(V=='tpk'&&fq){const q=$('#q');q.focus();q.setSelectionRange(99,99)}else scrollTo(0,y)}
 const A={op:id=>{OPEN=OPEN==id?'':id;R()},q:v=>{F.q=v;F.n=60;R()},
 f:(id,k,v)=>{const x=en(id);x[k]=v?1:0;if(k=='r'){x.d=v?td():'';if(!v)x.rv=0}sv();R()},rd:id=>A.f(id,'r',1),
 rv:id=>{en(id).rv++;sv();R()},lg:n=>{S.lg[td()]=(S.lg[td()]||0)+n;sv();R()},dt:(c,v)=>{S.d[c]=v;sv();R()},
